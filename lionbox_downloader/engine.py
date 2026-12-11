@@ -410,6 +410,9 @@ class Engine:
             self._add_bytes(-counted)
             raise BoxError(f"server rejected resume point (HTTP {e.code}); restarting file") from e
         with resp:
+            if resp.headers.get_content_type() == "text/html" and not part.lower().endswith((".htm.part", ".html.part")):
+                # Box sent a web page (error / "try later" notice) instead of the file: don't write it to disk.
+                raise BoxError("Box returned a web page instead of the file (temporary error)")
             if status == 200 and offset:
                 # Server ignored the Range request and is sending the whole file: start over.
                 self._add_bytes(-counted)

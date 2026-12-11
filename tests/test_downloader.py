@@ -57,6 +57,7 @@ FILES = {
 class FakeBox(http.server.BaseHTTPRequestHandler):
     drops: dict[int, int] = {}  # file id -> how many times to cut the connection mid-way
     rate_limit_once = set()  # file ids that get one 429 first
+    html_once = set()  # file ids that get one HTML error page first
     ignore_range = False
 
     def log_message(self, *a):
@@ -69,6 +70,15 @@ class FakeBox(http.server.BaseHTTPRequestHandler):
             self.send_response(429)
             self.send_header("Retry-After", "0")
             self.end_headers()
+            return
+        if fid in self.html_once:
+            self.html_once.discard(fid)
+            body = b"<html>Please try again later</html>"
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
             return
         data = FILES[fid]
         start = 0
@@ -140,6 +150,18 @@ class EngineTests(unittest.TestCase):
             # Second run: nothing left to do.
             eng = self.make_engine(dest)
             self.assertTrue(eng.run())
+            eng.close()
+
+    def test_html_error_page_is_not_saved(self):
+        FakeBox.drops, FakeBox.rate_limit_once, FakeBox.html_once = {}, set(), {1, 2}
+        with tempfile.TemporaryDirectory() as dest:
+            eng = self.make_engine(dest)
+            eng.scan()
+            os.makedirs(os.path.join(dest, "Root"), exist_ok=True)
+            with open(os.path.join(dest, "Root", "big.bin.part"), "wb") as fh:
+                fh.write(FILES[1][:500000])
+            self.assertTrue(eng.download())
+            self.check_files(dest)
             eng.close()
 
     def test_resume_from_partial_file(self):
