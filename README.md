@@ -19,10 +19,18 @@ listed in the report. Nothing is uploaded or changed on Box.
 
 ---
 
+## Download (no GitHub account needed)
+
+* **Windows 10/11:** [Lionbox-Downloader-Windows.zip](https://github.com/BireshwarChakravarty/Lionbox-Downloader/raw/claude/cool-rubin-w88q9y/downloads/Lionbox-Downloader-Windows.zip)
+* **Mac with an Apple chip (M1 to M4):** [Lionbox-Downloader-macOS-AppleSilicon.zip](https://github.com/BireshwarChakravarty/Lionbox-Downloader/raw/claude/cool-rubin-w88q9y/downloads/Lionbox-Downloader-macOS-AppleSilicon.zip)
+* **Older Intel Mac:** [Lionbox-Downloader-macOS-Intel.zip](https://github.com/BireshwarChakravarty/Lionbox-Downloader/raw/claude/cool-rubin-w88q9y/downloads/Lionbox-Downloader-macOS-Intel.zip)
+
+---
+
 ## Quick start: the ready-made app (no Python needed)
 
-1. Download the build for your computer from this repository's **Releases**
-   page, or from the latest run on the **Actions** tab (under "Artifacts"):
+1. Download the build for your computer from the links above (or from the
+   **Releases** page, if one has been published):
    * **Windows 10/11:** `Lionbox-Downloader-Windows`, which contains `Lionbox Downloader.exe`
    * **Mac with an Apple chip (M1 to M4):** `Lionbox-Downloader-macOS-AppleSilicon`
    * **Older Intel Mac:** `Lionbox-Downloader-macOS-Intel`
