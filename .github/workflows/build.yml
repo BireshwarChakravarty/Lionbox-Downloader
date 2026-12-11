@@ -5,6 +5,11 @@ on:
     branches: ["**"]
     tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Publish a public release with this tag (e.g. v1.0.0). Leave empty to only build."
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -31,7 +36,9 @@ jobs:
           - os: windows-latest
             artifact: Lionbox-Downloader-Windows
           - os: macos-latest
-            artifact: Lionbox-Downloader-macOS
+            artifact: Lionbox-Downloader-macOS-AppleSilicon
+          - os: macos-15-intel
+            artifact: Lionbox-Downloader-macOS-Intel
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -54,7 +61,7 @@ jobs:
           pyinstaller --noconfirm --windowed --name "Lionbox Downloader" --collect-data certifi \
             --osx-bundle-identifier com.lionbox.downloader start.py
           mkdir out
-          ditto -c -k --keepParent "dist/Lionbox Downloader.app" "out/Lionbox Downloader (macOS).zip"
+          ditto -c -k --keepParent "dist/Lionbox Downloader.app" "out/${{ matrix.artifact }}.zip"
           cp README.md out/
 
       - uses: actions/upload-artifact@v4
@@ -63,7 +70,7 @@ jobs:
           path: out/
 
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: ${{ !cancelled() && (startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != '') }}
     needs: build
     runs-on: ubuntu-latest
     steps:
@@ -73,9 +80,20 @@ jobs:
       - run: |
           cd artifacts
           (cd Lionbox-Downloader-Windows && zip -r "../Lionbox-Downloader-Windows.zip" .)
-          cp "Lionbox-Downloader-macOS/Lionbox Downloader (macOS).zip" Lionbox-Downloader-macOS.zip
+          cp Lionbox-Downloader-macOS-AppleSilicon/Lionbox-Downloader-macOS-AppleSilicon.zip .
+          cp Lionbox-Downloader-macOS-Intel/Lionbox-Downloader-macOS-Intel.zip . || true
       - uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ inputs.release_tag || github.ref_name }}
+          target_commitish: ${{ github.sha }}
+          name: Lionbox Downloader ${{ inputs.release_tag || github.ref_name }}
+          body: |
+            **Windows 10/11:** download `Lionbox-Downloader-Windows.zip`, unzip, run `Lionbox Downloader.exe` (SmartScreen: More info → Run anyway).
+            **Mac with Apple chip (M1–M4):** `Lionbox-Downloader-macOS-AppleSilicon.zip`. **Older Intel Mac:** `Lionbox-Downloader-macOS-Intel.zip`. Unzip, then right-click the app → Open → Open.
+
+            Paste the shared link, choose a drive with enough space, click **1. Scan folders**, untick what you don't need, click **2. Start download**. Pause or close any time; press Start again to resume. See the README for details.
           files: |
             artifacts/Lionbox-Downloader-Windows.zip
-            artifacts/Lionbox-Downloader-macOS.zip
+            artifacts/Lionbox-Downloader-macOS-AppleSilicon.zip
+            artifacts/Lionbox-Downloader-macOS-Intel.zip
+          fail_on_unmatched_files: false

@@ -23,8 +23,11 @@ listed in the report. Nothing is uploaded or changed on Box.
 
 1. Download the build for your computer from this repository's **Releases**
    page, or from the latest run on the **Actions** tab (under "Artifacts"):
-   * **Windows:** `Lionbox-Downloader-Windows`, which contains `Lionbox Downloader.exe`
-   * **Mac:** `Lionbox-Downloader-macOS`. Unzip it to get `Lionbox Downloader.app`.
+   * **Windows 10/11:** `Lionbox-Downloader-Windows`, which contains `Lionbox Downloader.exe`
+   * **Mac with an Apple chip (M1 to M4):** `Lionbox-Downloader-macOS-AppleSilicon`
+   * **Older Intel Mac:** `Lionbox-Downloader-macOS-Intel`
+   * Mac builds are a zip containing `Lionbox Downloader.app`. Unzip it and
+     drag the app to Applications.
 2. First launch only:
    * **Windows:** if SmartScreen says "Windows protected your PC", click
      **More info**, then **Run anyway**. The app isn't code-signed.
@@ -35,6 +38,8 @@ listed in the report. Nothing is uploaded or changed on Box.
 3. In the window:
    1. Paste the shared link.
    2. Choose **Save to**: a drive with enough free space (see "Disk space" below).
+      On Windows, keep this path short (for example `D:\Lionbox`), because
+      some of the share's folder paths are very long.
    3. Click **1. Scan folders**. This lists every folder and file on the share
       without downloading anything. Very large shares can take 10 to 30 minutes
       to scan.
@@ -79,9 +84,13 @@ Press **Ctrl+C** once to pause cleanly. Run the same command again to resume.
 
 Everyone can download different folders at the same time to finish sooner:
 
-* Person A ticks only `Social Media & Non-Social Media Assets` (the largest folder)
-* Person B ticks only `RITES Album`
-* Person C ticks everything else
+* Person A ticks only `Social Media & Non-Social Media Assets` (about 318 GB, 14,269 files)
+* Person B ticks only `RITES Album` (about 97 GB, 7,381 files)
+* Person C ticks everything else (about 89 GB, 6,210 files)
+
+These figures are from the RITES_Official share, which held 27,860 files
+(about 502 GB as Windows counts it, or 539 GB as macOS counts it) when it was
+scanned in December 2026.
 
 Each machine's downloaded tree keeps the share's folder structure, so the
 results can be copied together onto one drive afterwards.
@@ -130,4 +139,9 @@ python3 -m unittest discover -s tests -v   # offline tests using a fake Box serv
 
 GitHub Actions (`.github/workflows/build.yml`) runs the tests on Windows,
 macOS and Linux and builds the standalone apps with PyInstaller on every
-push. Pushing a tag such as `v1.0.0` also publishes them on a Release.
+push.
+
+To publish a public Release with download links that work without a GitHub
+login, either push a tag such as `v1.0.0`, or go to **Actions → Test and
+build apps → Run workflow**, enter `v1.0.0` in *release_tag* and click
+**Run workflow**.
